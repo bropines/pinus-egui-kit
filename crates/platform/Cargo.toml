@@ -1,0 +1,67 @@
+[package]
+name = "pinus-egui-kit-platform"
+description = "The desktop around an app's windows: system accent and dark mode, Mica and vibrancy backdrops, single instance, autostart, installed fonts, tray support. Windows, macOS, Linux; no GUI toolkit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+pinus-egui-kit-theme = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+dirs = { workspace = true }
+# The handle type every windowing crate hands out (eframe, winit); no
+# dependencies of its own.
+raw-window-handle = { workspace = true }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+# The desktop portal's accent colour and colour scheme (`appearance`).
+zbus = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# KWin's blur-behind (`backdrop`).
+x11rb = "0.14"
+# `tray`: whether an AppIndicator library is there before tray-icon looks.
+libloading = "0.9"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry", "NSString", "NSUserDefaults"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSAppearance",
+    "NSApplication",
+    "NSColor",
+    "NSColorSpace",
+    "NSEvent",
+    "NSGraphics",
+    "NSResponder",
+    "NSRunningApplication",
+    "NSUserInterfaceItemIdentification",
+    "NSView",
+    "NSVisualEffectView",
+    "NSWindow",
+    "objc2-core-foundation",
+] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

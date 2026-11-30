@@ -1,0 +1,20 @@
+[package]
+name = "pinus-egui-kit-theme"
+description = "Colours, system accent shades, backdrop kinds and Fluent, macOS, Breeze and Adwaita theme presets as plain data."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+# Colours as `#rrggbb` strings, the enums in snake case: for theme and
+# settings files.
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

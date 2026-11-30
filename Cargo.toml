@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = ["crates/theme", "crates/platform", "crates/kit"]
+exclude = ["third_party"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+authors = ["bropines and contributors"]
+repository = "https://github.com/bropines/pinus-egui-kit"
+
+[workspace.dependencies]
+pinus-egui-kit-theme = { path = "crates/theme", version = "0.1.0" }
+pinus-egui-kit-platform = { path = "crates/platform", version = "0.1.0" }
+
+egui = { version = "0.37", default-features = false }
+eframe = { version = "0.37", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+thiserror = "2"
+dirs = "7"
+raw-window-handle = "0.6"
+windows = "0.62"
+# The blocking API over zbus's async-io executor; no tokio.
+zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"] }
+
+# The examples run on the patched eframe, as an application should; see
+# third_party/README.md.
+[patch.crates-io]
+eframe = { path = "third_party/eframe" }
+
+[profile.dev]
+debug = "line-tables-only"

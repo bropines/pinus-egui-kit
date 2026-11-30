@@ -1,0 +1,26 @@
+pinus-egui-kit
+Copyright (c) 2026 bropines and contributors
+Licensed under the MIT License or the Apache License, Version 2.0, at your
+option (see LICENSE-MIT and LICENSE-APACHE).
+
+Most of this code comes from Glossa, https://github.com/bropines/glossa
+(MIT OR Apache-2.0, Copyright (c) 2026 bropines and contributors).
+
+Third-party code in this repository
+-----------------------------------
+
+third_party/eframe
+  eframe 0.37.0 from egui, https://github.com/emilk/egui
+  MIT OR Apache-2.0, Copyright (c) 2018-2021 Emil Ernerfeldt.
+  Vendored with local fixes, marked "pinus-egui-kit patch" in the source and
+  described in third_party/README.md. LICENSE-MIT and LICENSE-APACHE beside
+  it are egui's.
+
+The presets
+-----------
+
+The theme presets use the colours and sizes that Microsoft (WinUI), Apple
+(Human Interface Guidelines), KDE (Breeze) and GNOME (libadwaita) publish for
+their desktops. No code or assets of theirs are included, and this project is
+not affiliated with or endorsed by any of them. Windows, macOS, KDE and GNOME
+are trademarks of their owners.

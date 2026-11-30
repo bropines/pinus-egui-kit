@@ -1,0 +1,19 @@
+[package]
+name = "pinus-egui-kit"
+description = "Make an egui desktop app look at home: Fluent, macOS, Breeze and Adwaita styles that follow the system accent, a drawn title bar, backdrops, and the desktop integration around them."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+pinus-egui-kit-platform = { workspace = true }
+pinus-egui-kit-theme = { workspace = true }
+egui = { workspace = true }
+
+[dev-dependencies]
+eframe = { workspace = true, features = ["glow", "wgpu", "default_fonts", "x11", "wayland"] }
+# The gallery saves screenshots.
+image = { version = "0.25", default-features = false, features = ["png"] }
