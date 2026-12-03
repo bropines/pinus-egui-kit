@@ -307,7 +307,7 @@ mod imp {
     use windows::Win32::Foundation::{
         CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, ERROR_PIPE_CONNECTED, HANDLE, INVALID_HANDLE_VALUE,
     };
-    use windows::Win32::Storage::FileSystem::{FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_DUPLEX};
+    use windows::Win32::Storage::FileSystem::{FlushFileBuffers, FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_DUPLEX};
     use windows::Win32::System::Pipes::{
         ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS,
         PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
@@ -441,8 +441,17 @@ mod imp {
             let mut file = unsafe { File::from_raw_handle(h.0) };
             if connected && !stop.load(Ordering::SeqCst) {
                 handle_connection(&mut file, deliver);
+                // Disconnecting throws away what the client has not read
+                // yet, the `OK` included: a sender that read it late saw a
+                // broken pipe, took the hand-over for failed and tried
+                // again, and the message arrived twice. Flushing a pipe
+                // waits until the client has read everything (or closed
+                // its end); `File::flush` does nothing on Windows.
                 // SAFETY: still the pipe handle owned by `file`.
-                let _ = unsafe { DisconnectNamedPipe(h) };
+                unsafe {
+                    let _ = FlushFileBuffers(h);
+                    let _ = DisconnectNamedPipe(h);
+                }
             }
             drop(file);
         }
@@ -720,6 +729,33 @@ mod tests {
         let mut short = 10u32.to_le_bytes().to_vec();
         short.extend_from_slice(b"abc");
         assert!(read_frame(&mut short.as_slice()).is_err(), "a cut body");
+    }
+
+    /// A sender that reads the answer late (a busy machine) still gets it,
+    /// and the message arrives once.
+    #[test]
+    fn an_answer_read_late_is_not_lost() {
+        let wait = Duration::from_secs(5);
+        let dir = temp_dir("late-reader");
+        let Instance::Primary(guard) = acquire::<Text>(&id(&dir)) else { panic!("the first is primary") };
+        let (tx, rx) = std::sync::mpsc::channel();
+        guard.set_handler(move |m| {
+            let _ = tx.send(m);
+        });
+        for round in 0..3 {
+            let mut conn = imp::connect(&Names::new(&id(&dir))).unwrap();
+            conn.write_all(&frame(&text("late")).unwrap()).unwrap();
+            conn.flush().unwrap();
+            assert_eq!(rx.recv_timeout(wait).unwrap(), text("late"), "round {round}");
+            // The primary has answered and moved on by now.
+            std::thread::sleep(Duration::from_millis(300));
+            let mut ack = [0u8; 2];
+            conn.read_exact(&mut ack).unwrap_or_else(|e| panic!("round {round}: the answer was lost: {e}"));
+            assert_eq!(&ack, b"OK");
+        }
+        assert!(rx.recv_timeout(Duration::from_millis(300)).is_err(), "each message arrives once");
+        drop(guard);
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

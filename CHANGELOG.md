@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows: a message handed to the running copy could arrive twice. The
+  listener closed the pipe before the sender had read its `OK`, so the
+  sender saw a failure and tried again. It now waits for the answer to be
+  read first.
+
 ### Added
 
 - `pinus-egui-kit-theme`, `pinus-egui-kit-platform` and `pinus-egui-kit`,
